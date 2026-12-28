@@ -20,9 +20,9 @@ No `npm install twd-js`, no bundler. `public/index.html` declares an [import map
 <script type="importmap">
   {
     "imports": {
-      "twd-js": "https://esm.sh/twd-js@1.18.0",
-      "twd-js/runner": "https://esm.sh/twd-js@1.18.0/runner",
-      "twd-js/bundled": "https://esm.sh/twd-js@1.18.0/bundled"
+      "twd-js": "https://esm.sh/twd-js@1.19.0",
+      "twd-js/runner": "https://esm.sh/twd-js@1.19.0/runner",
+      "twd-js/bundled": "https://esm.sh/twd-js@1.19.0/bundled"
     }
   }
 </script>
