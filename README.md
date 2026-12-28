@@ -20,9 +20,9 @@ No `npm install twd-js`, no bundler. `public/index.html` declares an [import map
 <script type="importmap">
   {
     "imports": {
-      "twd-js": "https://esm.sh/twd-js@1.8.2",
-      "twd-js/runner": "https://esm.sh/twd-js@1.8.2/runner",
-      "twd-js/bundled": "https://esm.sh/twd-js@1.8.2/bundled"
+      "twd-js": "https://esm.sh/twd-js@1.18.0",
+      "twd-js/runner": "https://esm.sh/twd-js@1.18.0/runner",
+      "twd-js/bundled": "https://esm.sh/twd-js@1.18.0/bundled"
     }
   }
 </script>
@@ -55,7 +55,7 @@ This starts json-server on port 3001 and the static server on port 3000 in paral
 Scripts:
 
 - `npm run serve:dev` - json-server (3001) + static server (3000) together
-- `npm run start` - static server only (used in CI)
+- `npm run start` - static server only (`twd-cli` starts this through `webServer` when port 3000 is free)
 - `npm run serve` - json-server only
 
 ## Tests
@@ -80,7 +80,7 @@ The todo tests use `twd.mockRequest` to intercept `/api/todos` through the servi
 
 ## CI
 
-`.github/workflows/ci.yml` starts the static server and runs the tests headless with the [`twd-cli` GitHub Action](https://github.com/BRIKEV/twd-cli). Because the tests mock the API, json-server is not needed in CI. Contract testing validates the mocked responses against `contracts/todos-3.0.json`.
+`.github/workflows/ci.yml` runs the tests headless with the [`twd-cli` GitHub Action](https://github.com/BRIKEV/twd-cli). `twd-cli` starts the static server from `webServer.command` in `twd.config.json` (`npm run start`) and stops it when the run ends. The workflow still starts json-server on port 3001. Contract testing validates the mocked responses against `contracts/todos-3.0.json`.
 
 ## Migrating to a framework
 

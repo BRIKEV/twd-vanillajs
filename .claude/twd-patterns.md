@@ -22,7 +22,7 @@ this repo's `*.twd.js` tests; use `--test` to target specific tests.
 
 ### Runner Commands
 
-twd-cli drives its own headless browser — only the dev server has to be up (`npm run serve:dev`).
+twd-cli drives its own headless browser. If nothing is listening on http://localhost:3000, `twd-cli run` starts `npm run start` from `webServer` in `twd.config.json` and stops it afterwards. json-server (`npm run serve`) still needs to be started separately when a test talks to the real API.
 
 ```bash
 # Run all tests
