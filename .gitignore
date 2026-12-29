@@ -4,3 +4,4 @@ coverage/
 .twd/
 *.log
 .DS_Store
+.instrumented/

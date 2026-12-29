@@ -1,7 +1,9 @@
 {
   "url": "http://localhost:3000",
-  "webServer": { "command": "npm run start" },
-  "coverage": false,
+  "webServer": {
+    "command": "npm run start:ci"
+  },
+  "coverage": true,
   "contracts": [
     {
       "source": "./contracts/todos-3.0.json",
@@ -9,5 +11,13 @@
       "mode": "error",
       "strict": true
     }
-  ]
+  ],
+  "record": {
+    "viewport": {
+      "width": 1280,
+      "height": 1080
+    },
+    "pace": 700,
+    "postRoll": 1500
+  }
 }
