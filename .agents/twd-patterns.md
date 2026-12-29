@@ -55,6 +55,7 @@ import { describe, it, beforeEach, afterEach } from 'twd-js/runner';
 ```javascript
 await twd.visit('/');
 await twd.visit('/todos');
+await twd.visit('/manage');
 ```
 
 The router (`public/src/router.js`) listens to `popstate`, which `twd.visit()` dispatches, and creates the view again on every navigation, even to the same path. No state reset is needed between tests.
@@ -79,6 +80,10 @@ Read files in this folder to understand endpoint URLs and response shapes when w
 The fetch client points at `http://localhost:3001/api` (json-server, `npm run serve`).
 
 The view loads the list again after a create or a delete: mock `GET /api/todos` with the new list before that action.
+
+The Manage page sends its search, filter and sort in the query string (`?q=&priority=&_sort=&_order=`). A string mock URL can include the start of it, such as `/api/todos?q=release`. The search waits 300 ms: check the number of requests with `twd.waitFor(() => expect(twd.getRequestCount(alias)).to.equal(n))`.
+
+Upload files with `userEvent.upload(input, new File([text], 'todos.csv', { type: 'text/csv' }))`.
 
 ## Native validation
 
