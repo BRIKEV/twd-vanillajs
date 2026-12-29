@@ -8,6 +8,48 @@
     "/todos": {
       "get": {
         "operationId": "getTodos",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "description": "Text to search for",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "priority",
+            "in": "query",
+            "description": "Only todos with this priority",
+            "schema": {
+              "$ref": "#/components/schemas/Priority"
+            }
+          },
+          {
+            "name": "_sort",
+            "in": "query",
+            "description": "Field to sort by",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "title",
+                "date"
+              ]
+            }
+          },
+          {
+            "name": "_order",
+            "in": "query",
+            "description": "Sort direction",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "List of todos",
@@ -130,6 +172,9 @@
           },
           "date": {
             "type": "string"
+          },
+          "priority": {
+            "$ref": "#/components/schemas/Priority"
           }
         }
       },
@@ -149,6 +194,9 @@
           },
           "date": {
             "type": "string"
+          },
+          "priority": {
+            "$ref": "#/components/schemas/Priority"
           }
         }
       },
@@ -162,6 +210,14 @@
             "type": "string"
           }
         }
+      },
+      "Priority": {
+        "type": "string",
+        "enum": [
+          "low",
+          "medium",
+          "high"
+        ]
       }
     }
   }
