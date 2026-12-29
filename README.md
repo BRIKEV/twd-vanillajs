@@ -174,7 +174,7 @@ Try it. In [`public/tests/mocks/todoList.js`](public/tests/mocks/todoList.js), a
   title: 'Learn TWD',
 ```
 
-Run `npm run test:ci` again. The tests still pass, but the run now fails:
+Run `npm run test:ci` again. The tests still pass, but the run now fails, with an entry like this one for each test that uses the mock:
 
 ```
 MOCK ✗ GET /todos (200) — mock "getTodoList" — in "Todo List Page > should display the todo list"
