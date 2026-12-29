@@ -12,13 +12,14 @@ if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
   // hand: a label pointing at a lazy dynamic import of each test file.
   initTWD(
     {
-      './tests/helloWorld.twd.js': () => import('/tests/helloWorld.twd.js'),
-      './tests/todoList.twd.js': () => import('/tests/todoList.twd.js'),
+      './tests/helloWorld.twd.test.js': () => import('/tests/helloWorld.twd.test.js'),
+      './tests/todoList.twd.test.js': () => import('/tests/todoList.twd.test.js'),
     },
     {
       open: true,
       position: 'left',
-      search: true,
+      search: true, // filter box
+      pace: true, // speed selector
       serviceWorker: true,
       serviceWorkerUrl: '/mock-sw.js',
     },

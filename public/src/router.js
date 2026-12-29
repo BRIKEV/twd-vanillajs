@@ -6,33 +6,44 @@ const routes = {
   '/todos': renderTodos,
 };
 
-function navBar() {
+const links = [
+  ['/', 'Home'],
+  ['/todos', 'Todos'],
+];
+
+function pageHeader() {
+  const header = document.createElement('header');
+  header.className = 'site-header';
+
   const nav = document.createElement('nav');
-  nav.className = 'nav';
-  const links = [
-    ['/', 'Home'],
-    ['/todos', 'Todos'],
-  ];
+  nav.setAttribute('aria-label', 'Main');
   for (const [path, label] of links) {
     const a = document.createElement('a');
     a.href = path;
     a.textContent = label;
+    if (path === location.pathname) a.setAttribute('aria-current', 'page');
     a.addEventListener('click', (event) => {
       event.preventDefault();
       history.pushState({}, '', path);
       window.dispatchEvent(new PopStateEvent('popstate'));
     });
-    nav.appendChild(a);
+    nav.append(a);
   }
-  return nav;
+
+  const name = document.createElement('p');
+  name.className = 'site-name';
+  name.textContent = 'twd-vanillajs';
+
+  header.append(name, nav);
+  return header;
 }
 
 function render() {
   const app = document.getElementById('app');
-  app.innerHTML = '';
-  app.appendChild(navBar());
+  const main = document.createElement('main');
+  app.replaceChildren(pageHeader(), main);
   const view = routes[location.pathname] || renderHello;
-  view(app);
+  view(main);
 }
 
 export function startRouter() {

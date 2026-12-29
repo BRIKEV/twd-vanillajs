@@ -1,62 +1,281 @@
+/*
+  The look borrows from the browser's own element inspector: outlined boxes
+  labelled with their tag, and the four box model colors in the page header.
+*/
 :root {
   color-scheme: light dark;
-  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-  line-height: 1.5;
+
+  --paper: light-dark(#ffffff, #15171a);
+  --panel: light-dark(#f6f7f9, #1d2024);
+  --ink: light-dark(#1b1c1e, #eceef1);
+  --muted: light-dark(#565c66, #a4acb8);
+  --line: light-dark(#c9ced6, #3b414a);
+  --field: light-dark(#7b8390, #77808d);
+  --link: light-dark(#0b57d0, #93bbff);
+  --on-link: light-dark(#ffffff, #10131a);
+  --danger: light-dark(#b3261e, #ffb1a8);
+
+  --margin: #f3b57c;
+  --border: #f7d98b;
+  --padding: #b9cf8a;
+  --content: #8ab6d6;
+
+  --mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.55;
+}
+
+* {
+  box-sizing: border-box;
 }
 
 body {
   margin: 0;
-  padding: 2rem;
+  background: var(--paper);
+  color: var(--ink);
 }
 
-.nav {
+a {
+  color: var(--link);
+  text-underline-offset: 0.2em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--link);
+  outline-offset: 2px;
+}
+
+/* Header */
+.site-header {
   display: flex;
-  gap: 1rem;
-  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 2rem;
+  padding: 0.75rem clamp(1rem, 4vw, 2.5rem);
+  border-bottom: 6px solid;
+  border-image: linear-gradient(
+      90deg,
+      var(--margin) 25%,
+      var(--border) 25% 50%,
+      var(--padding) 50% 75%,
+      var(--content) 75%
+    )
+    1;
 }
 
-.nav a {
+.site-name {
+  margin: 0;
+  font: 600 1rem var(--mono);
+}
+
+.site-header nav {
+  display: flex;
+  gap: 1.5rem;
+}
+
+.site-header nav a {
+  padding: 0.4rem 0;
   color: inherit;
   text-decoration: none;
-  font-weight: 600;
+  border-bottom: 2px solid transparent;
 }
 
-.nav a:hover {
-  text-decoration: underline;
+.site-header nav a:hover,
+.site-header nav a[aria-current] {
+  border-color: var(--link);
+  color: var(--link);
+}
+
+/* Page */
+main {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 2rem clamp(1rem, 4vw, 2.5rem) 4rem;
+}
+
+h1 {
+  margin: 0 0 0.75rem;
+  font-size: clamp(1.9rem, 5vw, 2.6rem);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1.15rem;
+}
+
+.lead {
+  max-width: 38rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: 1.1rem;
+}
+
+/* A box labelled with its tag. The "/ ''" keeps the label out of the
+   accessibility tree. */
+.box {
+  position: relative;
+  margin: 2.25rem 0 0;
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.box::before {
+  content: '<' attr(data-tag) '>' / '';
+  position: absolute;
+  bottom: 100%;
+  left: -1px;
+  padding: 0.05rem 0.5rem;
+  background: var(--content);
+  color: #12202b;
+  font: 0.75rem/1.5 var(--mono);
+}
+
+.box p {
+  margin: 0;
+}
+
+.box button + p {
+  margin-top: 0.75rem;
+  color: var(--muted);
+}
+
+dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.5rem 1.5rem;
+  margin: 0.75rem 0 0;
+}
+
+dd {
+  margin: 0;
+  color: var(--muted);
+}
+
+/* Forms */
+#todo-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
 }
 
 .field {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  margin-bottom: 0.75rem;
-  max-width: 20rem;
+  display: grid;
+  gap: 0.3rem;
+}
+
+.field:first-child {
+  grid-column: 1 / -1;
+}
+
+#todo-form button {
+  justify-self: start;
+}
+
+label {
+  font-weight: 600;
+  font-size: 0.95rem;
 }
 
 input {
-  padding: 0.4rem 0.5rem;
+  width: 100%;
+  min-height: 2.6rem;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--field);
+  border-radius: 3px;
+  background: var(--paper);
+  color: inherit;
   font: inherit;
 }
 
 button {
-  padding: 0.4rem 0.8rem;
+  min-height: 2.5rem;
+  padding: 0.35rem 1rem;
+  border: 1px solid var(--field);
+  border-radius: 3px;
+  background: var(--paper);
+  color: inherit;
   font: inherit;
+  font-weight: 600;
   cursor: pointer;
 }
 
+button:hover {
+  border-color: var(--link);
+  color: var(--link);
+}
+
+button.primary {
+  border-color: var(--link);
+  background: var(--link);
+  color: var(--on-link);
+}
+
+button.primary:hover {
+  background: color-mix(in srgb, var(--link) 85%, var(--ink));
+}
+
+.error {
+  margin: 1.25rem 0 0;
+  padding: 0.6rem 0.9rem;
+  border-left: 4px solid var(--danger);
+  color: var(--danger);
+}
+
+.error:empty {
+  display: none;
+}
+
+/* Todo list */
 #todo-list {
-  list-style: none;
+  margin: 0;
   padding: 0;
-  margin-top: 1.5rem;
+  list-style: none;
 }
 
-#todo-list li {
-  border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
-  border-radius: 6px;
-  padding: 0.75rem 1rem;
-  margin-bottom: 0.75rem;
+#todo-list .box {
+  padding-right: 7rem;
 }
 
-#todo-list h3 {
-  margin: 0 0 0.25rem;
+#todo-list button {
+  position: absolute;
+  top: 1.25rem;
+  right: 1.25rem;
+}
+
+#todo-list p {
+  overflow-wrap: anywhere;
+}
+
+#todo-list .meta {
+  margin-top: 0.5rem;
+  color: var(--muted);
+  font: 0.85rem var(--mono);
+}
+
+#todo-list .empty {
+  margin-top: 2.25rem;
+  padding: 1.5rem;
+  border: 1px dashed var(--field);
+  color: var(--muted);
+  text-align: center;
+}
+
+@media (max-width: 34rem) {
+  #todo-form,
+  dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  dl {
+    gap: 0;
+  }
+
+  dd {
+    margin-bottom: 0.75rem;
+  }
 }

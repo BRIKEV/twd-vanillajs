@@ -1,126 +1,120 @@
 import { twd, expect, userEvent, screenDom } from 'twd-js';
-import { describe, it, beforeEach } from 'twd-js/runner';
+import { describe, it, beforeEach, afterEach } from 'twd-js/runner';
 import todoListMock from './mocks/todoList.js';
 
+const mockTodoList = (response) =>
+  twd.mockRequest('getTodoList', {
+    method: 'GET',
+    url: '/api/todos',
+    response,
+    status: 200,
+  });
+
 describe('Todo List Page', () => {
-  beforeEach(async () => {
+  beforeEach(() => {
     twd.clearRequestMockRules();
-    await twd.visit('/todos');
+  });
+
+  afterEach(() => {
+    twd.clearRequestMockRules();
   });
 
   it('should display the todo list', async () => {
-    await twd.mockRequest('getTodoList', {
-      method: 'GET',
-      url: '/api/todos',
-      response: todoListMock,
-      status: 200,
-    });
+    await mockTodoList(todoListMock);
     await twd.visit('/todos');
-    await twd.waitForRequest('getTodoList');
 
-    const todo1Title = await screenDom.getByText('Learn TWD');
-    twd.should(todo1Title, 'be.visible');
-
-    const todo2Title = await screenDom.getByText('Build Todo App');
-    twd.should(todo2Title, 'be.visible');
-
-    const todo1Description = await screenDom.getByText(
-      'Understand how to use TWD for testing web applications',
+    const title = await screenDom.findByRole('heading', { name: 'Learn TWD' });
+    twd.should(title, 'be.visible');
+    twd.should(screenDom.getByRole('heading', { name: 'Build Todo App' }), 'be.visible');
+    twd.should(
+      screenDom.getByText('Understand how to use TWD for testing web applications'),
+      'be.visible',
     );
-    twd.should(todo1Description, 'be.visible');
-
-    const todo1Date = await screenDom.getByText('Date: 2024-12-20');
-    twd.should(todo1Date, 'be.visible');
-
-    const todo2Date = await screenDom.getByText('Date: 2024-12-25');
-    twd.should(todo2Date, 'be.visible');
+    twd.should(screenDom.getByText('Date: 2024-12-20'), 'be.visible');
+    twd.should(screenDom.getByText('Date: 2024-12-25'), 'be.visible');
   });
 
   it('should create a todo', async () => {
+    await mockTodoList([]);
     await twd.mockRequest('createTodo', {
       method: 'POST',
       url: '/api/todos',
       response: todoListMock[0],
-      status: 200,
-    });
-    await twd.mockRequest('getTodoList', {
-      method: 'GET',
-      url: '/api/todos',
-      response: [],
-      status: 200,
+      status: 201,
     });
     await twd.visit('/todos');
-    await twd.waitForRequest('getTodoList');
+    await screenDom.findByText('No todos yet. Create one above!');
 
-    const noTodosMessage = await screenDom.getByText('No todos yet. Create one above!');
-    twd.should(noTodosMessage, 'be.visible');
+    const { title, description, date } = todoListMock[0];
+    await userEvent.type(screenDom.getByLabelText('Title'), title);
+    await userEvent.type(screenDom.getByLabelText('Description'), description);
+    await userEvent.type(screenDom.getByLabelText('Date'), date);
 
-    // Next list fetch (after create) returns one todo.
-    await twd.mockRequest('getTodoList', {
-      method: 'GET',
-      url: '/api/todos',
-      response: [todoListMock[0]],
-      status: 200,
-    });
-
-    const titleInput = await screenDom.getByLabelText('Title');
-    await userEvent.type(titleInput, 'Test Todo');
-
-    const descriptionInput = await screenDom.getByLabelText('Description');
-    await userEvent.type(descriptionInput, 'Test Description');
-
-    const dateInput = await screenDom.getByLabelText('Date');
-    await userEvent.type(dateInput, '2024-12-20');
-
-    const submitButton = await screenDom.getByRole('button', { name: 'Create Todo' });
-    await userEvent.click(submitButton);
+    // The list is loaded again after the create, now with one todo.
+    await mockTodoList([todoListMock[0]]);
+    await userEvent.click(screenDom.getByRole('button', { name: 'Create Todo' }));
 
     const rule = await twd.waitForRequest('createTodo');
-    expect(rule.request).to.deep.equal({
-      title: 'Test Todo',
-      description: 'Test Description',
-      date: '2024-12-20',
+    expect(rule.request).to.deep.equal({ title, description, date });
+
+    twd.should(await screenDom.findByRole('heading', { name: title }), 'be.visible');
+    twd.should(screenDom.getByLabelText('Title'), 'have.value', '');
+  });
+
+  it('should not send the form without a title', async () => {
+    await mockTodoList([]);
+    await twd.mockRequest('createTodo', {
+      method: 'POST',
+      url: '/api/todos',
+      response: todoListMock[0],
+      status: 201,
     });
+    await twd.visit('/todos');
+    await screenDom.findByText('No todos yet. Create one above!');
 
-    await twd.waitForRequest('getTodoList');
+    await userEvent.type(screenDom.getByLabelText('Description'), 'A todo without a title');
+    await userEvent.type(screenDom.getByLabelText('Date'), '2024-12-20');
+    await userEvent.click(screenDom.getByRole('button', { name: 'Create Todo' }));
 
-    const todoList = await screenDom.getAllByText(/Learn TWD|Build Todo App|Test Todo/);
-    expect(todoList).to.have.length(1);
+    // The browser draws its own message outside the DOM, so check the field.
+    const title = screenDom.getByLabelText('Title');
+    expect(title.validity.valueMissing).to.equal(true);
+    twd.should(title, 'be.focused');
+    expect(twd.getRequestCount('createTodo')).to.equal(0);
   });
 
   it('should delete a todo', async () => {
+    await mockTodoList(todoListMock);
     await twd.mockRequest('deleteTodo', {
       method: 'DELETE',
       url: '/api/todos/1',
-      response: null,
-      status: 204,
-    });
-    await twd.mockRequest('getTodoList', {
-      method: 'GET',
-      url: '/api/todos',
-      response: todoListMock,
+      response: {},
       status: 200,
     });
     await twd.visit('/todos');
-    await twd.waitForRequest('getTodoList');
+    const deleteButtons = await screenDom.findAllByRole('button', { name: 'Delete' });
 
-    const deleteButtons = await screenDom.getAllByRole('button', { name: 'Delete' });
-    const deleteButton = deleteButtons[0];
+    // The list is loaded again after the delete, without that todo.
+    await mockTodoList([todoListMock[1]]);
+    await userEvent.click(deleteButtons[0]);
+    await twd.waitForRequest('deleteTodo');
 
-    // After the delete, the list fetch returns everything except id "1".
-    await twd.mockRequest('getTodoList', {
+    await twd.waitFor(() =>
+      expect(screenDom.queryByRole('heading', { name: 'Learn TWD' })).to.equal(null),
+    );
+    twd.should(screenDom.getByRole('heading', { name: 'Build Todo App' }), 'be.visible');
+  });
+
+  it('should show a message when the todos cannot be loaded', async () => {
+    await twd.mockRequest('getTodoListError', {
       method: 'GET',
       url: '/api/todos',
-      response: todoListMock.filter((todo) => todo.id !== '1'),
-      status: 200,
+      response: { message: 'Internal server error' },
+      status: 500,
     });
+    await twd.visit('/todos');
 
-    await userEvent.click(deleteButton);
-    await twd.waitForRequest('deleteTodo');
-    await twd.waitForRequest('getTodoList');
-
-    const todoList = await screenDom.getAllByText(/Learn TWD|Build Todo App/);
-    expect(todoList).to.have.length(1);
-    twd.should(todoList[0], 'be.visible');
+    const error = await screenDom.findByText('The todos could not be loaded. Is the API running?');
+    twd.should(error, 'be.visible');
   });
 });
