@@ -9,8 +9,16 @@ async function request(path, options) {
   return response.json();
 }
 
-export function fetchTodos() {
-  return request('/todos');
+// Filters and sorting are optional: { q, priority, sort, order }.
+export function fetchTodos({ q, priority, sort, order } = {}, signal) {
+  const params = new URLSearchParams();
+  if (q) params.set('q', q);
+  if (priority) params.set('priority', priority);
+  if (sort) {
+    params.set('_sort', sort);
+    params.set('_order', order);
+  }
+  return request(params.size ? `/todos?${params}` : '/todos', { signal });
 }
 
 export function createTodo(todo) {
