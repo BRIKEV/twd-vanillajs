@@ -13,6 +13,7 @@ if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
   initTWD(
     {
       './tests/helloWorld.twd.test.js': () => import('/tests/helloWorld.twd.test.js'),
+      './tests/manageTodos.twd.test.js': () => import('/tests/manageTodos.twd.test.js'),
       './tests/todoList.twd.test.js': () => import('/tests/todoList.twd.test.js'),
     },
     {

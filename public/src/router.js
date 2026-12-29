@@ -1,14 +1,17 @@
 import { renderHello } from './views/hello.js';
+import { renderManage } from './views/manage.js';
 import { renderTodos } from './views/todos.js';
 
 const routes = {
   '/': renderHello,
   '/todos': renderTodos,
+  '/manage': renderManage,
 };
 
 const links = [
   ['/', 'Home'],
   ['/todos', 'Todos'],
+  ['/manage', 'Manage'],
 ];
 
 function pageHeader() {

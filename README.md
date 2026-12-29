@@ -2,7 +2,7 @@
 
 A small todo app in plain HTML, CSS and JavaScript, tested with [TWD (Test While Developing)](https://twd.dev/). It has **no framework, no bundler and no build step**, and TWD is loaded from a CDN. Use it to see what TWD gives you, one step at a time.
 
-![TWD sidebar next to a vanilla JavaScript todo app with no bundler: a test types a title, a description and a date and creates the todo, and then Run All runs the suite](docs/twd-sidebar.gif)
+![TWD sidebar next to a vanilla JavaScript todo app with no bundler: a test fixes the errors of a CSV file and imports its todos, and then all eleven tests pass](docs/twd-sidebar.gif)
 
 Those are real tests, clicking through the real app in the browser. No backend is running: TWD mocks every request.
 
@@ -56,6 +56,7 @@ const { initTWD } = await import('twd-js/bundled');
 initTWD(
   {
     './tests/helloWorld.twd.test.js': () => import('/tests/helloWorld.twd.test.js'),
+    './tests/manageTodos.twd.test.js': () => import('/tests/manageTodos.twd.test.js'),
     './tests/todoList.twd.test.js': () => import('/tests/todoList.twd.test.js'),
   },
   {
@@ -131,6 +132,18 @@ A few things to know when there is no framework:
   await userEvent.click(await screenDom.findByRole('button', { name: 'Create Todo' }));
   expect(screenDom.getByLabelText('Title').validity.valueMissing).to.equal(true);
   ```
+
+- **Files need no fixture on disk.** The Manage page imports todos from a CSV file, and its tests create that file in memory:
+
+  ```js
+  const file = new File(['name,when\nLearn TWD,2024-12-20'], 'todos.csv', { type: 'text/csv' });
+  await userEvent.upload(await screenDom.findByLabelText('Import a CSV file'), file);
+  await screenDom.findByText('The file needs these columns: title, description, date.');
+  ```
+
+![Manage page of the vanilla JavaScript app during a TWD test: a CSV preview marks two rows with errors, the test fixes them, and three todos are imported into the table](docs/csv-import.gif)
+
+To try the import by hand, run `npm run serve:dev` and choose [`data/todos.csv`](data/todos.csv). It has errors on purpose.
 
 The tests are not tied to vanilla JavaScript: they only know about the page and its requests.
 
@@ -236,13 +249,14 @@ More: [recording](https://twd.dev/recording).
 
 ```
 contracts/               # OpenAPI spec the mocks are checked against
-data/                    # Data and routes for the JSON Server
+data/                    # Data and routes for the JSON Server, and a CSV file to import
 public/                  # The whole app, served as it is
 ├── index.html           # Import map that loads TWD from the CDN
 ├── mock-sw.js           # TWD's service worker
 ├── src/
 │   ├── api/             # API client
-│   ├── views/           # Home and Todos views
+│   ├── views/           # Home, Todos and Manage views, and the CSV import
+│   ├── csv.js           # Reads and checks a CSV file
 │   ├── main.js          # Starts the app, and TWD on localhost
 │   ├── router.js        # Small History API router
 │   └── styles.css       # Styles
